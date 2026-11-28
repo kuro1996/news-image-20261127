@@ -1,8 +1,8 @@
-// THE WORLD TODAY — news-image-20261127 IMPROVE-1 build (28 Nov 2026)
+// THE WORLD TODAY — news-image-20261127 IMPROVE-2 build (28 Nov 2026)
 // Written from scratch: 5x7 bitmap font + indexed PNG encoder + schematic
 // world map, all hand-built. Node 22/24 stdlib only, no network, deterministic.
-// 35 stories from news27-improve1-research-20261128.md §6 (final list only).
-// Round-1 files were NOT read (no-read discipline).
+// 35 stories: improve-1 base (commit 376ba664) + 4 swaps / 2 corrections
+// from news27-improve2-research-20261128.md.
 import { writeFileSync, existsSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -206,11 +206,12 @@ function encodePNG(): Buffer {
 }
 
 // ---------------------------------------------------------------- data
-// Headlines follow improve-1 research §6 exactly in meaning; source lines
-// carry source + first-report UTC time. Hard headline rules from §8:
-// #29 "SEEN" (poll, not a result) · #35 no 136-112 (137-111 in source line)
-// #11 "TURNS AROUND" (ship sank 22 Nov, stated in source line)
+// Headlines follow improve-2 research exactly in meaning; source lines
+// carry source + first-report UTC time. Hard headline rules:
+// #29 "FORECAST" (DGBAS govt forecast, not a result) · #35 no 136-112
+// (137-111 in source line) · #11 "TURNS AROUND" (ship sank 22 Nov)
 // #25 final result: Pakistan A 233/5 beat Bangladesh A 232/8 by 5 wickets
+// (10:00 UTC = verified match START, scorecard; end time not documented)
 // #30 "TO LAUNCH" (not "LAUNCHES") · #4 ~11:00 UTC · #26 01:30 UTC.
 type Story = { n: number; h: string; s: string; region: string; field: string; market: boolean };
 const STORIES: Story[] = [
@@ -234,17 +235,17 @@ const STORIES: Story[] = [
   { n: 18, h: "BRENT NEAR MONTH HIGH AS MIDEAST TENSIONS RISE", s: "REUTERS - ~02:00 UTC", region: "M EAST", field: "Energy", market: true },
   { n: 19, h: "OIL GAINS LIFT UAE STOCKS AMID SUPPLY FEARS", s: "REUTERS - ~13:00 UTC", region: "M EAST", field: "Markets", market: true },
   { n: 20, h: "UGANDA TO WITHDRAW TROOPS FROM DR CONGO", s: "BBC - 10:39 UTC", region: "AFRICA", field: "Politics", market: false },
-  { n: 21, h: "EX-KENYAN GOVERNOR JAILED 25 YEARS FOR MURDER", s: "BBC - 11:22 UTC", region: "AFRICA", field: "Courts", market: false },
+  { n: 21, h: "STARVATION CULT LEADER GUILTY OVER 123 DEATHS", s: "REUTERS - 27 NOV - MOMBASA", region: "AFRICA", field: "Courts", market: false },
   { n: 22, h: "UN: HUNGER TO WORSEN IN 16 HOTSPOTS", s: "FAO/WFP - 27 NOV", region: "AFRICA", field: "Hunger", market: false },
   { n: 23, h: "FASHION BRANDS SHIFT ORDERS FROM BANGLADESH", s: "REUTERS - ~13:00 UTC", region: "S ASIA", field: "Trade", market: false },
   { n: 24, h: "FAMILIES OF SLAIN FILIPINOS SEEK JUSTICE", s: "REUTERS - 27 NOV - THE HAGUE/MANILA", region: "SE ASIA", field: "Courts", market: false },
-  { n: 25, h: "PAKISTAN A BEAT BANGLADESH A BY 5 WICKETS", s: "ESPNCRICINFO - ~17:00 UTC - 233/5 V 232/8 - FINAL", region: "S ASIA", field: "Sport", market: false },
+  { n: 25, h: "PAKISTAN A BEAT BANGLADESH A BY 5 WICKETS", s: "ESPNCRICINFO - 10:00 UTC - 233/5 V 232/8 - FINAL", region: "S ASIA", field: "Sport", market: false },
   { n: 26, h: "CHINA INDUSTRIAL PROFITS JUMP 20.1%", s: "REUTERS/NBS - 01:30 UTC", region: "E ASIA", field: "Economy", market: false },
-  { n: 27, h: "ASIA SHARES FIND FOOTING AFTER BRUISING MONTH", s: "REUTERS - ~03:00 UTC", region: "E ASIA", field: "Markets", market: true },
+  { n: 27, h: "CHINA STOCKS SURGE MOST IN TWO YEARS", s: "REUTERS - 27 NOV - CSI 300 +4.2%", region: "E ASIA", field: "Markets", market: true },
   { n: 28, h: "DIDI SWINGS TO Q3 NET LOSS ON OVERSEAS LOSSES", s: "REUTERS - ~11:00 UTC", region: "E ASIA", field: "Business", market: false },
-  { n: 29, h: "S KOREA EXPORTS SEEN FASTEST IN 50+ YEARS", s: "REUTERS POLL - ~06:00 UTC", region: "E ASIA", field: "Economy", market: false },
+  { n: 29, h: "TAIWAN FORECASTS FASTEST GROWTH SINCE 1978", s: "REUTERS - 27 NOV - GDP +13.28%", region: "E ASIA", field: "Economy", market: false },
   { n: 30, h: "NASA NG-25 TO LAUNCH PIONEERING SPACE CROPS", s: "NASA - 27 NOV - MISSION TO LAUNCH", region: "N AMERICA", field: "Space", market: false },
-  { n: 31, h: "DUTERTE ICC TRIAL: WHAT TO KNOW AS IT OPENS MON", s: "REUTERS - ~10:00 UTC - OPENS MON 30 NOV", region: "SE ASIA", field: "Courts", market: false },
+  { n: 31, h: "CPTPP OPENS TO INDONESIA, PHILIPPINES, UAE", s: "REUTERS - 09:25 UTC - HANOI", region: "SE ASIA", field: "Trade", market: false },
   { n: 32, h: "SARA DUTERTE: NO RESIGNATION", s: "REUTERS - ~07:00 UTC", region: "SE ASIA", field: "Politics", market: false },
   { n: 33, h: "LULA TO TAP VP ALCKMIN AS SECURITY MINISTER", s: "REUTERS - ~15:00 UTC", region: "S AMERICA", field: "Politics", market: false },
   { n: 34, h: "NZ COALITION FALLS ONE SEAT SHORT IN FINAL COUNT", s: "REUTERS - 01:00 UTC", region: "OCEANIA", field: "Politics", market: false },
@@ -254,7 +255,7 @@ const STORIES: Story[] = [
 const STATS = [
   { label: "S+P 500 CLOSE", value: "7,297.49", sub: "+1.6% FRI - BEST WEEK SINCE APR 2025" },
   { label: "US TRADE DEFICIT", value: "$149.5 BN", sub: "+10.7% OCT - IMPORTS $365.3BN RECORD" },
-  { label: "BLACK FRIDAY", value: "$12.9 BN", sub: "+9.2% - 182.7M SHOPPERS (NRF)" },
+  { label: "BLACK FRIDAY", value: "$9.7 BN", sub: "+12.8% BY 6:30PM ET - TOTAL SEEN $13-13.4BN" },
   { label: "CHINA PROFITS", value: "+20.1%", sub: "OCT - FASTEST IN 5 MONTHS" },
   { label: "NZ COALITION", value: "65/130", sub: "ONE SEAT SHORT" },
   { label: "HUNGER HOTSPOTS", value: "16", sub: "UP FROM 13 - 5 WORST AREAS" },
@@ -268,7 +269,6 @@ const TIMELINE: [string, string, string][] = [
   ["10:39", "UGANDA TO", "PULL TROOPS"],
   ["13:30", "US TRADE GAP", "$149.5BN"],
   ["14:22", "FERNANDES", "EXTENSION"],
-  ["~17:00", "PAKISTAN A", "WIN ASIA CUP"],
   ["18:00", "WALL ST CLOSE", "S+P +1.6%"],
 ];
 // DATE CHECK — traps deliberately NOT in this edition (research §5/§8).
@@ -281,7 +281,7 @@ const DATECHECK = [
   "VOTE - BOTH 26 NOV",
   "FLOTILLA: SHIP SUNK 22 NOV -",
   "TURNAROUND IS 27 NOV NEWS",
-  "KOREA EXPORTS IS A POLL - SEEN",
+  "TAIWAN 13.28% IS A FORECAST",
   "NG-25: TO LAUNCH, NOT LAUNCHED",
   "ARG BUDGET VOTE 03:30 FRI",
   "137-111, NOT 136-112",
@@ -380,7 +380,7 @@ const PINS: [number, number, number, number, number][] = [
   [20, 32.58, 0.35, 0, 0],   // Kampala — Uganda
   [23, 90.4, 23.8, 0, 0],    // Dhaka — fashion orders
   [26, 116.4, 39.9, 0, 0],   // Beijing — China profits
-  [29, 127, 37.5, 14, 14],   // Seoul, shifted — Korea exports
+  [29, 121.5, 25.0, 0, 0],  // Taipei — Taiwan GDP forecast
   [14, 153, -27.5, 0, 0],    // Brisbane — England T20
   [34, 174.8, -41.3, 0, 0],  // Wellington — NZ count
   [33, -47.9, -15.8, 0, 0],  // Brasilia — Lula/Alckmin
@@ -448,7 +448,7 @@ function drawRegionBar(): void {
     `${COUNTS.total} STORIES - ${COUNTS.nRegions} REGIONS - ${COUNTS.nFields} FIELDS - ${COUNTS.markets} MARKETS - ALL FIRST REPORTED FRIDAY 27 NOVEMBER 2026 UTC`,
     512, 978, 1, C.GREY, "c",
   );
-  drawText("IMPROVE-1 - SOURCES: REUTERS, BBC, NPR, NASA, ESPNCRICINFO, BA HERALD, FAO/WFP", 512, 990, 1, C.GREY, "c");
+  drawText("IMPROVE-2 - SOURCES: REUTERS, BBC, NPR, NASA, ESPNCRICINFO, BA HERALD, FAO/WFP", 512, 990, 1, C.GREY, "c");
 }
 
 // ---------------------------------------------------------------- verification
@@ -465,7 +465,7 @@ function verifyLayout(): string[] {
   }
   // 3. Hard headline rules from research §8.
   const byNo = (n: number) => STORIES.find((s) => s.n === n)!;
-  if (!byNo(29).h.includes("SEEN")) warn.push("#29 must say SEEN (poll)");
+  if (!byNo(29).h.includes("FORECAST")) warn.push("#29 must say FORECAST (govt forecast)");
   if (byNo(35).h.includes("136-112") || byNo(35).s.includes("136-112")) warn.push("#35 must not use 136-112");
   if (!byNo(11).h.includes("TURNS AROUND")) warn.push("#11 must say TURNS AROUND");
   if (!byNo(25).h.includes("5 WICKETS")) warn.push("#25 must state 5-wicket final result");
